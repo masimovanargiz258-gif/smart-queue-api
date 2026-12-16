@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: smart-queue-api
+  datasource:
+    url: jdbc:postgresql://localhost:5432/smart_queue_db
+    username: postgres
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db.changelog/db.changelog-master.yaml
