@@ -13,11 +13,15 @@ import java.util.Optional;
 
 public interface QueueRepository extends JpaRepository<QueueEntity, Long> {
     long countByStatusAndIdLessThan(QueueStatus status, Long id);
+
     List<QueueEntity> findByStatusOrderByIdAsc(QueueStatus status);
+
     Optional<QueueEntity> findById(Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT q FROM QueueEntity q WHERE q.id = :id")
     Optional<QueueEntity> findByIdForUpdate(@Param("id") Long id);
+
     @Query(value = """
             SELECT * FROM queue_entries
             WHERE status = 'WAITING'

@@ -56,6 +56,7 @@ public class QueueService {
         }
         queueRepository.delete(entity);
     }
+
     @Transactional
     public QueueResponse callNext() {
         QueueEntity entity = queueRepository.findNextWaitingForUpdate()
@@ -77,13 +78,7 @@ public class QueueService {
         return queueMapper.toResponse(queueRepository.save(entity), null);
     }
 
-
-
-
-
-
-
-        private Long calculatePosition(QueueEntity entity) {
+    private Long calculatePosition(QueueEntity entity) {
         if (entity.getStatus() != QueueStatus.WAITING) {
             return null;
         }
