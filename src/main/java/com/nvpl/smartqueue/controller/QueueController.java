@@ -43,4 +43,8 @@ public class QueueController {
      public QueueResponse callNext() {
          return queueService.callNext();
      }
+     @PostMapping("/{id}/complete")
+     public QueueResponse complete(@PathVariable Long id) {
+        return queueService.complete(id);
+    }
 }

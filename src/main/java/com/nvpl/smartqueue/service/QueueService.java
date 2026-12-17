@@ -56,14 +56,6 @@ public class QueueService {
         }
         queueRepository.delete(entity);
     }
-
-    private Long calculatePosition(QueueEntity entity) {
-        if (entity.getStatus() != QueueStatus.WAITING) {
-            return null;
-        }
-        return queueRepository.countByStatusAndIdLessThan(QueueStatus.WAITING, entity.getId()) + 1;
-    }
-
     @Transactional
     public QueueResponse callNext() {
         QueueEntity entity = queueRepository.findNextWaitingForUpdate()
@@ -73,5 +65,30 @@ public class QueueService {
         entity.setStatus(QueueStatus.SERVING);
         return queueMapper.toResponse(queueRepository.save(entity), null);
     }
+
+    @Transactional
+    public QueueResponse complete(Long id) {
+        QueueEntity entity = queueRepository.findByIdForUpdate(id).orElseThrow(() -> new QueueEntryNotFoundException(messageService.getMessage("queue.entry.not.found", String.valueOf(id))));
+        if (entity.getStatus() != QueueStatus.SERVING) {
+            throw new InvalidQueueOperationException(
+                    messageService.getMessage("queue.entry.cannot.complete"));
+        }
+        entity.setStatus(QueueStatus.COMPLETED);
+        return queueMapper.toResponse(queueRepository.save(entity), null);
+    }
+
+
+
+
+
+
+
+        private Long calculatePosition(QueueEntity entity) {
+        if (entity.getStatus() != QueueStatus.WAITING) {
+            return null;
+        }
+        return queueRepository.countByStatusAndIdLessThan(QueueStatus.WAITING, entity.getId()) + 1;
+    }
+
 }
 
